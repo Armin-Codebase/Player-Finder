@@ -80,3 +80,11 @@ form button:disabled { color: #777; cursor: default; }
 
 footer { padding: 14px 2px; color: #666; font-size: 12px; }
 footer a { color: #444; }
+.recent-searches { margin-top: 20px; padding-top: 14px; border-top: 1px solid #ccc; }
+.recent-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.recent-heading h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.clear-history { padding: 5px 8px; border: 1px solid #aaa; border-radius: 2px; background: #f1f1f1; color: #444; font-size: 12px; cursor: pointer; }
+.recent-searches ul { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.recent-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid #ccc; background: #fafafa; color: #222; text-align: left; cursor: pointer; }
+.recent-item:hover { background: #f0f0f0; }
+.recent-item small { color: #666; }

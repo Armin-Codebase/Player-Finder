@@ -1,7 +1,7 @@
 <main class="draft">
   <header class="draft-header">
     <h1>Player Finder</h1>
-    <p>Early design draft</p>
+    <p>Version 2: recent searches</p>
   </header>
 
   <section class="lookup">
@@ -36,6 +36,25 @@
           <h3>{{ result.username }}</h3>
           <p>{{ result.id || 'Player found' }}</p>
         </div>
+      </section>
+    }
+
+    @if (recentSearches().length) {
+      <section class="recent-searches" aria-labelledby="recent-title">
+        <div class="recent-heading">
+          <h3 id="recent-title">Recent searches</h3>
+          <button class="clear-history" type="button" (click)="clearRecentSearches()">Clear history</button>
+        </div>
+        <ul>
+          @for (item of recentSearches(); track item.platform + item.username) {
+            <li>
+              <button class="recent-item" type="button" (click)="repeatSearch(item)">
+                <span>{{ item.username }}</span>
+                <small>{{ platformName(item.platform) }}</small>
+              </button>
+            </li>
+          }
+        </ul>
       </section>
     }
   </section>

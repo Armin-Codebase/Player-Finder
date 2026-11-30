@@ -11,6 +11,11 @@ interface PlayerResponse {
   data?: { player?: { username?: string; id?: string; avatar?: string } };
 }
 
+interface RecentSearch {
+  username: string;
+  platform: Platform;
+}
+
 @Component({
   imports: [FormsModule],
   selector: 'app-root',
@@ -28,8 +33,47 @@ export class App {
   protected readonly player = signal<{ username: string; id: string; avatar?: string; platform: Platform } | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
+  protected readonly recentSearches = signal<RecentSearch[]>(this.loadRecentSearches());
+
+  private readonly recentSearchesKey = 'player-finder.recent-searches.v1';
 
   constructor(private readonly http: HttpClient) {}
+
+  private loadRecentSearches(): RecentSearch[] {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem('player-finder.recent-searches.v1') || '[]');
+      if (!Array.isArray(saved)) return [];
+      return saved.filter((entry): entry is RecentSearch =>
+        typeof entry?.username === 'string' &&
+        ['minecraft', 'steam', 'xbox', 'hytale'].includes(entry.platform),
+      ).slice(0, 5);
+    } catch {
+      return [];
+    }
+  }
+
+  private saveRecentSearches(entries: RecentSearch[]): void {
+    try {
+      localStorage.setItem(this.recentSearchesKey, JSON.stringify(entries));
+    } catch {
+      // Search results still work when browser storage is unavailable.
+    }
+  }
+
+  protected platformName(id: Platform): string {
+    return this.platforms.find(item => item.id === id)?.name || id;
+  }
+
+  protected repeatSearch(entry: RecentSearch): void {
+    this.query = entry.username;
+    this.platform = entry.platform;
+    void this.search();
+  }
+
+  protected clearRecentSearches(): void {
+    this.recentSearches.set([]);
+    this.saveRecentSearches([]);
+  }
 
   protected async search(): Promise<void> {
     const name = this.query.trim();
@@ -48,6 +92,14 @@ export class App {
         throw new Error(response.message || 'No player found. Check the name and try again.');
       }
       this.player.set({ username: found.username, id: found.id || '', avatar: found.avatar, platform: this.platform });
+      this.recentSearches.update(entries => {
+        const next = [
+          { username: found.username!, platform: this.platform },
+          ...entries.filter(entry => !(entry.platform === this.platform && entry.username.toLowerCase() === found.username!.toLowerCase())),
+        ].slice(0, 5);
+        this.saveRecentSearches(next);
+        return next;
+      });
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : 'Could not reach PlayerDB. Please try again.');
     } finally {
