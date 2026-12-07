@@ -88,3 +88,17 @@ footer a { color: #444; }
 .recent-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid #ccc; background: #fafafa; color: #222; text-align: left; cursor: pointer; }
 .recent-item:hover { background: #f0f0f0; }
 .recent-item small { color: #666; }
+.profiles { margin-top: 20px; padding-top: 14px; border-top: 1px solid #ccc; }
+.profiles-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profiles-heading h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.profiles-heading h3 span { color: #777; font-size: 12px; font-weight: 400; }
+.profile-controls { display: flex; gap: 10px; }
+.profile-controls label { display: flex; align-items: center; gap: 5px; color: #666; font-size: 12px; }
+.profile-controls select { max-width: 130px; min-height: 30px; padding: 4px 22px 4px 6px; border: 1px solid #aaa; border-radius: 2px; background: #fff; color: #222; font-size: 12px; }
+.profile-list { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.profile-list .result { margin: 0; }
+.avatar-placeholder { display: grid; width: 64px; height: 64px; flex: 0 0 64px; place-items: center; background: #ddd; color: #555; font-size: 22px; }
+.result-details { min-width: 0; }
+.result-details h4 { margin: 3px 0; font-size: 15px; }
+.empty-profiles { margin: 12px 0 0; color: #666; font-size: 13px; }
+@media (max-width: 520px) { .profiles-heading { align-items: flex-start; flex-direction: column; } .profile-controls { width: 100%; justify-content: space-between; } }

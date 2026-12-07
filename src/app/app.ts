@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -16,6 +16,13 @@ interface RecentSearch {
   platform: Platform;
 }
 
+interface PlayerProfile {
+  username: string;
+  id: string;
+  avatar?: string;
+  platform: Platform;
+}
+
 @Component({
   imports: [FormsModule],
   selector: 'app-root',
@@ -24,13 +31,22 @@ interface RecentSearch {
 export class App {
   protected query = '';
   protected platform: Platform = 'minecraft';
+  protected readonly filterPlatform = signal<Platform | 'all'>('all');
+  protected readonly sortOrder = signal<'asc' | 'desc'>('asc');
   protected readonly platforms: { id: Platform; name: string }[] = [
     { id: 'minecraft', name: 'Minecraft' },
     { id: 'steam', name: 'Steam' },
     { id: 'xbox', name: 'Xbox' },
     { id: 'hytale', name: 'Hytale' },
   ];
-  protected readonly player = signal<{ username: string; id: string; avatar?: string; platform: Platform } | null>(null);
+  protected readonly players = signal<PlayerProfile[]>([]);
+  protected readonly visiblePlayers = computed(() => {
+    const filter = this.filterPlatform();
+    const direction = this.sortOrder() === 'asc' ? 1 : -1;
+    return this.players()
+      .filter(profile => filter === 'all' || profile.platform === filter)
+      .sort((a, b) => direction * a.username.localeCompare(b.username));
+  });
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly recentSearches = signal<RecentSearch[]>(this.loadRecentSearches());
@@ -81,8 +97,6 @@ export class App {
 
     this.loading.set(true);
     this.error.set('');
-    this.player.set(null);
-
     try {
       const response = await firstValueFrom(
         this.http.get<PlayerResponse>(`https://playerdb.co/api/player/${this.platform}/${encodeURIComponent(name)}`),
@@ -91,7 +105,17 @@ export class App {
       if (!response.success || !found?.username) {
         throw new Error(response.message || 'No player found. Check the name and try again.');
       }
-      this.player.set({ username: found.username, id: found.id || '', avatar: found.avatar, platform: this.platform });
+      const newProfile: PlayerProfile = {
+        username: found.username,
+        id: found.id || '',
+        avatar: found.avatar,
+        platform: this.platform,
+      };
+      const identity = (profile: PlayerProfile) => (profile.id || profile.username).toLowerCase();
+      this.players.update(profiles => [
+        newProfile,
+        ...profiles.filter(profile => profile.platform !== newProfile.platform || identity(profile) !== identity(newProfile)),
+      ]);
       this.recentSearches.update(entries => {
         const next = [
           { username: found.username!, platform: this.platform },

@@ -1,7 +1,7 @@
 <main class="draft">
   <header class="draft-header">
     <h1>Player Finder</h1>
-    <p>Version 2: recent searches</p>
+    <p>Version 3: profiles, sort, and filter</p>
   </header>
 
   <section class="lookup">
@@ -26,18 +26,47 @@
       <p class="message error" role="alert">{{ error() }}</p>
     }
 
-    @if (player(); as result) {
-      <section class="result" aria-live="polite">
-        @if (result.avatar) {
-          <img [src]="result.avatar" [alt]="result.username + ' avatar'" width="64" height="64" />
-        }
-        <div>
-          <p class="result-platform">{{ result.platform }}</p>
-          <h3>{{ result.username }}</h3>
-          <p>{{ result.id || 'Player found' }}</p>
+    <section class="profiles" aria-labelledby="profiles-title" aria-live="polite">
+      <div class="profiles-heading">
+        <h3 id="profiles-title">Profiles <span>{{ players().length }}</span></h3>
+        <div class="profile-controls">
+          <label>Sort
+            <select [ngModel]="sortOrder()" (ngModelChange)="sortOrder.set($event)" [ngModelOptions]="{ standalone: true }" aria-label="Sort profiles by username">
+              <option value="asc">A–Z</option>
+              <option value="desc">Z–A</option>
+            </select>
+          </label>
+          <label>Platform
+            <select [ngModel]="filterPlatform()" (ngModelChange)="filterPlatform.set($event)" [ngModelOptions]="{ standalone: true }" aria-label="Filter profiles by platform">
+              <option value="all">All</option>
+              @for (item of platforms; track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </label>
         </div>
-      </section>
-    }
+      </div>
+      @if (visiblePlayers().length) {
+        <ul class="profile-list">
+          @for (result of visiblePlayers(); track result.platform + (result.id || result.username)) {
+            <li class="result">
+              @if (result.avatar) {
+                <img [src]="result.avatar" [alt]="result.username + ' avatar'" width="64" height="64" />
+              } @else {
+                <span class="avatar-placeholder" aria-hidden="true">{{ result.username.slice(0, 1).toUpperCase() }}</span>
+              }
+              <div class="result-details">
+                <p class="result-platform">{{ platformName(result.platform) }}</p>
+                <h4>{{ result.username }}</h4>
+                <p>{{ result.id || 'Player found' }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty-profiles">@if (players().length) { No profiles match this platform. } @else { Your profile lookups will appear here. }</p>
+      }
+    </section>
 
     @if (recentSearches().length) {
       <section class="recent-searches" aria-labelledby="recent-title">
