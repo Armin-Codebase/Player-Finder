@@ -1,92 +1,117 @@
-<main class="draft">
-  <header class="draft-header">
-    <h1>Player Finder</h1>
-    <p>Version 3: profiles, sort, and filter</p>
+<main class="app-shell" [class.light-theme]="!darkMode()">
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Player Finder home">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span>Player<span class="brand-accent">Finder</span></span>
+    </a>
+    <button class="theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-label]="darkMode() ? 'Switch to light mode' : 'Switch to dark mode'">
+      <span aria-hidden="true">{{ darkMode() ? '☼' : '☾' }}</span>
+      {{ darkMode() ? 'Light mode' : 'Dark mode' }}
+    </button>
   </header>
 
-  <section class="lookup">
-    <h2>Look up a player</h2>
-    <p class="intro">Search for a player on one of the supported platforms.</p>
+  <section class="hero" id="top">
+    <p class="eyebrow">PLAYER LOOKUP · VERSION 4</p>
+    <h1>Find a player profile.</h1>
+    <p class="hero-copy">Search across your favorite gaming platforms.</p>
+  </section>
 
-    <form (ngSubmit)="search()">
+  <section class="lookup-card" aria-labelledby="lookup-title">
+    <h2 id="lookup-title">New lookup</h2>
+    <p class="section-copy">Select a platform and enter a username or player ID.</p>
+
+    <div class="platform-picker" role="group" aria-label="Choose a gaming platform">
+      @for (item of platforms; track item.id) {
+        <button class="platform-card" [class.selected]="platform === item.id" type="button" (click)="selectPlatform(item.id)" [attr.aria-pressed]="platform === item.id">
+          <span class="platform-logo" [class]="'platform-logo logo-' + item.id">
+            <img [src]="item.logo" [alt]="item.name + ' logo'" [attr.width]="item.width" [attr.height]="item.height" loading="lazy" decoding="async" />
+          </span>
+          <span class="platform-name">{{ item.name }}</span>
+        </button>
+      }
+    </div>
+
+    <form class="search-form" (ngSubmit)="search()">
       <label for="player-name">Username or ID</label>
-      <input id="player-name" name="query" [(ngModel)]="query" placeholder="Enter a username" autocomplete="off" />
-
-      <label for="platform">Platform</label>
-      <select id="platform" name="platform" [(ngModel)]="platform">
-        @for (item of platforms; track item.id) {
-          <option [value]="item.id">{{ item.name }}</option>
-        }
-      </select>
-
-      <button type="submit" [disabled]="loading() || !query.trim()">{{ loading() ? 'Searching…' : 'Search' }}</button>
+      <div class="search-row">
+        <input id="player-name" name="query" [(ngModel)]="query" placeholder="e.g. playername" autocomplete="off" />
+        <button class="search-button" type="submit" [disabled]="loading() || !query.trim()">{{ loading() ? 'Searching…' : 'Search' }}</button>
+      </div>
     </form>
 
-    @if (error()) {
-      <p class="message error" role="alert">{{ error() }}</p>
+    @if (loading()) {
+      <p class="status-message" role="status">Searching PlayerDB…</p>
     }
-
-    <section class="profiles" aria-labelledby="profiles-title" aria-live="polite">
-      <div class="profiles-heading">
-        <h3 id="profiles-title">Profiles <span>{{ players().length }}</span></h3>
-        <div class="profile-controls">
-          <label>Sort
-            <select [ngModel]="sortOrder()" (ngModelChange)="sortOrder.set($event)" [ngModelOptions]="{ standalone: true }" aria-label="Sort profiles by username">
-              <option value="asc">A–Z</option>
-              <option value="desc">Z–A</option>
-            </select>
-          </label>
-          <label>Platform
-            <select [ngModel]="filterPlatform()" (ngModelChange)="filterPlatform.set($event)" [ngModelOptions]="{ standalone: true }" aria-label="Filter profiles by platform">
-              <option value="all">All</option>
-              @for (item of platforms; track item.id) {
-                <option [value]="item.id">{{ item.name }}</option>
-              }
-            </select>
-          </label>
-        </div>
-      </div>
-      @if (visiblePlayers().length) {
-        <ul class="profile-list">
-          @for (result of visiblePlayers(); track result.platform + (result.id || result.username)) {
-            <li class="result">
-              @if (result.avatar) {
-                <img [src]="result.avatar" [alt]="result.username + ' avatar'" width="64" height="64" />
-              } @else {
-                <span class="avatar-placeholder" aria-hidden="true">{{ result.username.slice(0, 1).toUpperCase() }}</span>
-              }
-              <div class="result-details">
-                <p class="result-platform">{{ platformName(result.platform) }}</p>
-                <h4>{{ result.username }}</h4>
-                <p>{{ result.id || 'Player found' }}</p>
-              </div>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="empty-profiles">@if (players().length) { No profiles match this platform. } @else { Your profile lookups will appear here. }</p>
-      }
-    </section>
-
-    @if (recentSearches().length) {
-      <section class="recent-searches" aria-labelledby="recent-title">
-        <div class="recent-heading">
-          <h3 id="recent-title">Recent searches</h3>
-          <button class="clear-history" type="button" (click)="clearRecentSearches()">Clear history</button>
-        </div>
-        <ul>
-          @for (item of recentSearches(); track item.platform + item.username) {
-            <li>
-              <button class="recent-item" type="button" (click)="repeatSearch(item)">
-                <span>{{ item.username }}</span>
-                <small>{{ platformName(item.platform) }}</small>
-              </button>
-            </li>
-          }
-        </ul>
-      </section>
+    @if (error()) {
+      <p class="status-message error" role="alert">{{ error() }}</p>
     }
   </section>
 
-  <footer>Player information provided by <a href="https://playerdb.co/" target="_blank" rel="noopener noreferrer">PlayerDB</a></footer>
+  <section class="profiles-section" aria-labelledby="profiles-title" aria-live="polite">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">LOOKUP RESULTS</p>
+        <h2 id="profiles-title">Profiles <span class="profile-count">{{ players().length }}</span></h2>
+      </div>
+      <div class="profile-controls">
+        <label>Sort
+          <select [ngModel]="sortOrder()" (ngModelChange)="sortOrder.set($event)" [ngModelOptions]="{ standalone: true }" aria-label="Sort profiles by username">
+            <option value="asc">Username A–Z</option>
+            <option value="desc">Username Z–A</option>
+          </select>
+        </label>
+        <label>Platform
+          <select [ngModel]="filterPlatform()" (ngModelChange)="filterPlatform.set($event)" [ngModelOptions]="{ standalone: true }" aria-label="Filter profiles by platform">
+            <option value="all">All platforms</option>
+            @for (item of platforms; track item.id) {
+              <option [value]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    @if (visiblePlayers().length) {
+      <div class="profile-grid">
+        @for (result of visiblePlayers(); track result.platform + (result.id || result.username)) {
+          <article class="profile-card">
+            @if (result.avatar) {
+              <img class="player-avatar" [src]="result.avatar" [alt]="result.username + ' avatar'" width="64" height="64" />
+            } @else {
+              <span class="player-avatar avatar-placeholder" aria-hidden="true">{{ result.username.slice(0, 1).toUpperCase() }}</span>
+            }
+            <div class="profile-details">
+              <p class="profile-platform">{{ platformName(result.platform) }}</p>
+              <h3>{{ result.username }}</h3>
+              <p class="player-id">{{ result.id || 'Player found' }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="empty-state">@if (players().length) { No profiles match this platform filter. } @else { Your profile lookups will appear here. }</p>
+    }
+  </section>
+
+  @if (recentSearches().length) {
+    <section class="history-section" aria-labelledby="history-title">
+      <div class="section-heading history-heading">
+        <div>
+          <p class="eyebrow">ON THIS DEVICE</p>
+          <h2 id="history-title">Recent searches</h2>
+        </div>
+        <button class="clear-history" type="button" (click)="clearRecentSearches()">Clear history</button>
+      </div>
+      <div class="history-list">
+        @for (item of recentSearches(); track item.platform + item.username) {
+          <button class="history-item" type="button" (click)="repeatSearch(item)">
+            <span>{{ item.username }}</span>
+            <small>{{ platformName(item.platform) }}</small>
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  <footer class="footer">Player data by <a href="https://playerdb.co/" target="_blank" rel="noopener noreferrer">PlayerDB</a></footer>
 </main>

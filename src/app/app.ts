@@ -33,11 +33,12 @@ export class App {
   protected platform: Platform = 'minecraft';
   protected readonly filterPlatform = signal<Platform | 'all'>('all');
   protected readonly sortOrder = signal<'asc' | 'desc'>('asc');
-  protected readonly platforms: { id: Platform; name: string }[] = [
-    { id: 'minecraft', name: 'Minecraft' },
-    { id: 'steam', name: 'Steam' },
-    { id: 'xbox', name: 'Xbox' },
-    { id: 'hytale', name: 'Hytale' },
+  protected readonly darkMode = signal(true);
+  protected readonly platforms: { id: Platform; name: string; logo: string; width: number; height: number }[] = [
+    { id: 'minecraft', name: 'Minecraft', logo: '/assets/minecraft-logo.png', width: 600, height: 338 },
+    { id: 'steam', name: 'Steam', logo: '/assets/steam-logo.png', width: 500, height: 255 },
+    { id: 'xbox', name: 'Xbox', logo: '/assets/xbox-logo.png', width: 400, height: 225 },
+    { id: 'hytale', name: 'Hytale', logo: '/assets/hytale-logo.png', width: 415, height: 240 },
   ];
   protected readonly players = signal<PlayerProfile[]>([]);
   protected readonly visiblePlayers = computed(() => {
@@ -54,6 +55,14 @@ export class App {
   private readonly recentSearchesKey = 'player-finder.recent-searches.v1';
 
   constructor(private readonly http: HttpClient) {}
+
+  protected selectPlatform(id: Platform): void {
+    this.platform = id;
+  }
+
+  protected toggleTheme(): void {
+    this.darkMode.update(value => !value);
+  }
 
   private loadRecentSearches(): RecentSearch[] {
     try {
